@@ -95,7 +95,7 @@ void fire_init(void)
 {
     for (s32 i = 0; i < FIRE_W * FIRE_H; i++)
         state.fire_pixels[i] = 0;
-
+    
     for (s32 i = 0; i < FIRE_W; i++)                                                     // 0. Set bottom row with maximum intensity
         state.fire_pixels[(FIRE_H - 1) * FIRE_W + i] = FIRE_PALETTE_SIZE - 1;
 
