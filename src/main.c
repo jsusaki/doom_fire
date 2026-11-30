@@ -134,6 +134,7 @@ void fire_render(void)
     }
 }
 
+// SDL
 bool platform_init(void)
 {
     if (!SDL_Init(SDL_INIT_VIDEO))

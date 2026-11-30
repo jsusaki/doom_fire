@@ -56,7 +56,7 @@ static const u32 fire_palette[FIRE_PALETTE_SIZE] = {
 
 ### Fire pixels
 
-The fire is a grid of `FIRE_W × FIRE_H` heat values, one byte per pixel:
+The fire is a grid of `FIRE_W * FIRE_H` heat values, one byte per pixel:
 
 ```c
 u8 fire_pixels[FIRE_W * FIRE_H];
@@ -72,11 +72,11 @@ u8 fire_pixels[FIRE_W * FIRE_H];
 
 ```c
 for (s32 i = 0; i < FIRE_W * FIRE_H; i++)
-    state.fire_pixels[i] = 0;
+    fire_pixels[i] = 0;
 
 // 0 .Set bottom row with maximum heat
 for (s32 i = 0; i < FIRE_W; i++)
-    state.fire_pixels[(FIRE_H - 1) * FIRE_W + i] = FIRE_PALETTE_SIZE - 1;
+    fire_pixels[(FIRE_H - 1) * FIRE_W + i] = FIRE_PALETTE_SIZE - 1;
 ```
 
 2. **Update:** Each frame, every cell copies its heat into the row above, shifted sideways at random. (flicker)
@@ -88,17 +88,17 @@ for (s32 x = 0; x < FIRE_W; x++)
     for (s32 y = 1; y < FIRE_H; y++)
     {
         // 1. Get the heat value
-        u8 src = state.fire_pixels[y * FIRE_W + x];
+        u8 src = fire_pixels[y * FIRE_W + x];
         // 2. Generate a random number from 0 to flame_spread - 1
-        s32 rand_idx = (s32)(xorshift32() % (u32)state.flame_spread);
+        s32 rand_idx = (s32)(xorshift32() % (u32)flame_spread);
         // 3. Add flicker that shifts the flame
-        s32 dst_x = x - rand_idx + state.wind;
+        s32 dst_x = x - rand_idx + wind;
         // 4. Do not draw flame outside of screen
         if (dst_x < 0 || dst_x >= FIRE_W) continue;
         // 5. 1 if random index is odd, 0 otherwise
         u8 decay = rand_idx & 1;
         // 6. Set the above pixel = heat - decay, or 0 if the heat is used up
-        state.fire_pixels[(y - 1) * FIRE_W + dst_x] = src > decay ? src - decay : 0;
+        fire_pixels[(y - 1) * FIRE_W + dst_x] = src > decay ? src - decay : 0;
     }
 }
 ```
@@ -106,13 +106,12 @@ for (s32 x = 0; x < FIRE_W; x++)
 3. **Render:** Each cell's heat is looked up in the palette and drawn as one pixel.
 
 ```c
-const u32 *colors = fire_palettes[state.palette];
 for (s32 y = 0; y < FIRE_H; y++)
 {
     for (s32 x = 0; x < FIRE_W; x++)
     {
-        u8 idx = state.fire_pixels[y * FIRE_W + x];
-        set_pixel(x, y, colors[idx]);
+        u8 idx = fire_pixels[y * FIRE_W + x];
+        set_pixel(x, y, fire_palette[idx]);
     }
 }
 ```
