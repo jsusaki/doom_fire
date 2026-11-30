@@ -64,12 +64,12 @@ static struct State
     u32           framebuffer[WIDTH * HEIGHT];
     u8            fire_pixels[FIRE_W * FIRE_H];
     s32           wind;
-    s32           flame_height;
+    s32           flame_spread;
     bool          flame_start;
     s32           palette;
 } state;
 
-static u32 xorshift32(void)
+u32 xorshift32(void)
 {
     static u32 x = 1; // seed must be non-zero
     x ^= x << 13;
@@ -78,50 +78,50 @@ static u32 xorshift32(void)
     return x;
 }
 
-static void set_pixel(s32 x, s32 y, u32 color)
+void set_pixel(s32 x, s32 y, u32 color)
 {
     if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) return;
     state.framebuffer[y * WIDTH + x] = color;
 }
 
-static void clear(u32 color)
+void clear(u32 color)
 {
     for (s32 i = 0; i < WIDTH * HEIGHT; i++)
         state.framebuffer[i] = color;
 }
 
-static void fire_init(void)
+// Doom Fire Algorithm
+void fire_init(void)
 {
     for (s32 i = 0; i < FIRE_W * FIRE_H; i++)
         state.fire_pixels[i] = 0;
 
-    // Seed the bottom row with maximum intensity
-    for (s32 i = 0; i < FIRE_W; i++)
+    for (s32 i = 0; i < FIRE_W; i++)                                                     // 0. Set bottom row with maximum intensity
         state.fire_pixels[(FIRE_H - 1) * FIRE_W + i] = FIRE_PALETTE_SIZE - 1;
 
     state.wind         = 1;
-    state.flame_height = 3;
+    state.flame_spread = 3;
     state.palette      = 3; // scarlet rot
     state.flame_start  = true;
 }
 
-static void fire_update(void)
+void fire_update(void)
 {
     for (s32 x = 0; x < FIRE_W; x++)
     {
         for (s32 y = 1; y < FIRE_H; y++)
         {
-            s32 rand_idx = (s32)(xorshift32() % (u32)state.flame_height);
-            s32 dst_x    = x - rand_idx + state.wind;
-            if (dst_x < 0 || dst_x >= FIRE_W) continue;
-            u8 src_val = state.fire_pixels[y * FIRE_W + x];
-            u8 decay   = rand_idx & 1;
-            state.fire_pixels[(y - 1) * FIRE_W + dst_x] = src_val > decay ? src_val - decay : 0;
+            u8 src   = state.fire_pixels[y * FIRE_W + x];                                // 1. Get the heat value
+            s32 rand_idx = (s32)(xorshift32() % (u32)state.flame_spread);                // 2. Generate a random number from 0 to flame_spread - 1
+            s32 dst_x    = x - rand_idx + state.wind;                                    // 2. Add flicker that shifts the flame
+            if (dst_x < 0 || dst_x >= FIRE_W) continue;                                  // 3. Do not draw flame outside of screen
+            u8 decay = rand_idx & 1;                                                     // 5. bitwise AND the random index, 1 if random index is odd, 0 otherwise
+            state.fire_pixels[(y - 1) * FIRE_W + dst_x] = src > decay ? src - decay : 0; // 6. If the heat is greater than the decay, set the above pixel = heat - decay. Otherwise set to 0.
         }
     }
 }
 
-static void fire_render(void)
+void fire_render(void)
 {
     const u32 *colors = fire_palettes[state.palette];
     for (s32 y = 0; y < FIRE_H; y++)
@@ -134,7 +134,7 @@ static void fire_render(void)
     }
 }
 
-static bool platform_init(void)
+bool platform_init(void)
 {
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
@@ -168,7 +168,7 @@ static bool platform_init(void)
     return true;
 }
 
-static void platform_shutdown(void)
+void platform_shutdown(void)
 {
     SDL_DestroyTexture(state.texture);
     SDL_DestroyRenderer(state.renderer);
@@ -176,7 +176,7 @@ static void platform_shutdown(void)
     SDL_Quit();
 }
 
-static void process_input(void)
+void process_input(void)
 {
     SDL_Event event;
     while (SDL_PollEvent(&event))
@@ -195,9 +195,9 @@ static void process_input(void)
             case SDLK_TAB:    state.flame_start = !state.flame_start; break; // toggle
             case SDLK_LEFT:   state.wind -= 1; break;
             case SDLK_RIGHT:  state.wind += 1; break;
-            case SDLK_UP:     state.flame_height = SDL_max(state.flame_height - 1, 1); break; // 0 would divide by zero
-            case SDLK_DOWN:   state.flame_height += 1; break;
-            case SDLK_SPACE:  state.wind = 1; state.flame_height = 4; break; // reset
+            case SDLK_UP:     state.flame_spread = SDL_max(state.flame_spread - 1, 1); break; // 0 would divide by zero
+            case SDLK_DOWN:   state.flame_spread += 1; break;
+            case SDLK_SPACE:  state.wind = 1; state.flame_spread = 3; break; // reset
             
             case SDLK_1: state.palette = 0; break;
             case SDLK_2: state.palette = 1; break;
@@ -213,7 +213,7 @@ static void process_input(void)
     }
 }
 
-static void present(void)
+void present(void)
 {
     SDL_UpdateTexture(state.texture, NULL, state.framebuffer, WIDTH * sizeof(u32));
     SDL_RenderClear(state.renderer);
