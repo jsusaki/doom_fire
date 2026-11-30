@@ -97,7 +97,7 @@ for (s32 x = 0; x < FIRE_W; x++)
         if (dst_x < 0 || dst_x >= FIRE_W) continue;
         // 5. 1 if random index is odd, 0 otherwise
         u8 decay = rand_idx & 1;
-        // 6. Set the above pixel = heat - decay, or 0 if the heat is used up
+        // 6. Set the above pixel = heat - decay, or 0 if the heat is less than the decay
         fire_pixels[(y - 1) * FIRE_W + dst_x] = src > decay ? src - decay : 0;
     }
 }
