@@ -5,7 +5,9 @@ The [Doom Fire Algorithm](https://fabiensanglard.net/doom_fire_psx) rendered wit
 ## Build and Run
 
 You need [CMake 3.24](https://cmake.org/download) or newer and a C compiler. 
+
 CMake uses an installed SDL3 if it can find one. 
+
 If it can't, it downloads and builds SDL3 as a shared library.
 
 Build, or build and run with `run`:
@@ -72,7 +74,7 @@ u8 fire_pixels[FIRE_W * FIRE_H];
 for (s32 i = 0; i < FIRE_W * FIRE_H; i++)
     state.fire_pixels[i] = 0;
 
-// 0. Set bottom row with maximum heat
+// 0 .Set bottom row with maximum heat
 for (s32 i = 0; i < FIRE_W; i++)
     state.fire_pixels[(FIRE_H - 1) * FIRE_W + i] = FIRE_PALETTE_SIZE - 1;
 ```
@@ -85,17 +87,17 @@ for (s32 x = 0; x < FIRE_W; x++)
 {
     for (s32 y = 1; y < FIRE_H; y++)
     {
-        // Get the heat value
+        // 1. Get the heat value
         u8 src = state.fire_pixels[y * FIRE_W + x];
-        // Generate a random number from 0 to flame_spread - 1
+        // 2. Generate a random number from 0 to flame_spread - 1
         s32 rand_idx = (s32)(xorshift32() % (u32)state.flame_spread);
-        // Add flicker that shifts the flame
+        // 3. Add flicker that shifts the flame
         s32 dst_x = x - rand_idx + state.wind;
-        // Do not draw flame outside of screen
+        // 4. Do not draw flame outside of screen
         if (dst_x < 0 || dst_x >= FIRE_W) continue;
-        // 1 if random index is odd, 0 otherwise
+        // 5. 1 if random index is odd, 0 otherwise
         u8 decay = rand_idx & 1;
-        // Set the above pixel = heat - decay, or 0 if the heat is used up
+        // 6. Set the above pixel = heat - decay, or 0 if the heat is used up
         state.fire_pixels[(y - 1) * FIRE_W + dst_x] = src > decay ? src - decay : 0;
     }
 }
