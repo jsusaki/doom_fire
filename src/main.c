@@ -96,7 +96,7 @@ void fire_init(void)
     for (s32 i = 0; i < FIRE_W * FIRE_H; i++)
         state.fire_pixels[i] = 0;
     
-    for (s32 i = 0; i < FIRE_W; i++)                                                     // 0. Set bottom row with maximum intensity
+    for (s32 i = 0; i < FIRE_W; i++)                                                     // 0. Set bottom row with maximum heat
         state.fire_pixels[(FIRE_H - 1) * FIRE_W + i] = FIRE_PALETTE_SIZE - 1;
 
     state.wind         = 1;
@@ -190,14 +190,14 @@ void process_input(void)
         case SDL_EVENT_KEY_DOWN:
             switch (event.key.key)
             {
-            case SDLK_ESCAPE: state.is_running = false; break;               // quit
+            case SDLK_ESCAPE: state.is_running = false; break;               // Quit
             
-            case SDLK_TAB:    state.flame_start = !state.flame_start; break; // toggle
+            case SDLK_TAB:    state.flame_start = !state.flame_start; break; // Toggle
             case SDLK_LEFT:   state.wind -= 1; break;
             case SDLK_RIGHT:  state.wind += 1; break;
             case SDLK_UP:     state.flame_spread = SDL_max(state.flame_spread - 1, 1); break; // 0 would divide by zero
             case SDLK_DOWN:   state.flame_spread += 1; break;
-            case SDLK_SPACE:  state.wind = 1; state.flame_spread = 3; break; // reset
+            case SDLK_SPACE:  state.wind = 1; state.flame_spread = 3; break; // Teset
             
             case SDLK_1: state.palette = 0; break;
             case SDLK_2: state.palette = 1; break;

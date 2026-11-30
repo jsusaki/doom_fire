@@ -66,19 +66,19 @@ u8 fire_pixels[FIRE_W * FIRE_H];
 
 ### Steps
 
-1. **Initialize:** the bottom row is set to maximum heat and every other cell to 0.
+1. **Initialize:** The bottom row is set to maximum heat and every other cell to 0.
 
 ```c
 for (s32 i = 0; i < FIRE_W * FIRE_H; i++)
     state.fire_pixels[i] = 0;
 
-// 0. Set bottom row with maximum intensity
+// 0. Set bottom row with maximum heat
 for (s32 i = 0; i < FIRE_W; i++)
     state.fire_pixels[(FIRE_H - 1) * FIRE_W + i] = FIRE_PALETTE_SIZE - 1;
 ```
 
-2. **Spread:** Each frame, every cell copies its heat into the row above, shifted sideways at random. (flicker)
-As the heat climbs, it cools until it fades to black.
+2. **Update:** Each frame, every cell copies its heat into the row above, shifted sideways at random. (flicker)
+As the flame rises, cool the heat until it fades to black.
 
 ```c
 for (s32 x = 0; x < FIRE_W; x++)
@@ -101,7 +101,7 @@ for (s32 x = 0; x < FIRE_W; x++)
 }
 ```
 
-3. **Draw:** Each cell's heat is looked up in the palette and drawn as one pixel.
+3. **Render:** Each cell's heat is looked up in the palette and drawn as one pixel.
 
 ```c
 const u32 *colors = fire_palettes[state.palette];
@@ -115,6 +115,11 @@ for (s32 y = 0; y < FIRE_H; y++)
 }
 ```
 
-`wind` pushes the flames left or right.
-`flame_spread` sets how far they jitter sideways.
-At 1 the heat never cools and the fire fills the screen.
+- `wind`: pushes the flames left or right.
+- `flame_spread`: sets how far they jitter sideways.
+
+## References
+
+- [How DOOM fire was done](https://fabiensanglard.net/doom_fire_psx)
+- [Game Engine Black Book: DOOM](https://fabiensanglard.net/gebbdoom)
+- [DOOM source code](https://github.com/id-Software/DOOM)
