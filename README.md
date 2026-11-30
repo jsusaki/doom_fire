@@ -2,7 +2,7 @@
 
 The [Doom Fire Algorithm](https://fabiensanglard.net/doom_fire_psx) rendered with [SDL3](https://wiki.libsdl.org/SDL3/FrontPage).
 
-## Build
+## Build and Run
 
 You need [CMake 3.24](https://cmake.org/download) or newer and a C compiler. 
 CMake uses an installed SDL3 if it can find one. 
