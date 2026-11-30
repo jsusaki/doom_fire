@@ -1,5 +1,5 @@
 /*
-   Doom Fire Algorithm
+   Doom Fire Algorithm 
    https://fabiensanglard.net/doom_fire_psx
 */
 #include <stdio.h>
@@ -69,6 +69,7 @@ static struct State
     s32           palette;
 } state;
 
+// https://en.wikipedia.org/wiki/Xorshift
 u32 xorshift32(void)
 {
     static u32 x = 1; // seed must be non-zero
@@ -236,11 +237,14 @@ int main(void)
     {
         u64 frame_start = SDL_GetPerformanceCounter();
 
+        // Input
         process_input();
 
-        if (state.flame_start)
+        // Update
+        if (state.flame_start) 
             fire_update();
-
+        
+        // Render
         clear(0x000000);
         fire_render();
         present();
